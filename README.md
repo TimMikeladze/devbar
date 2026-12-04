@@ -364,8 +364,9 @@ contract, and [examples/nextjs](./examples/nextjs) for a working app.
 | `⌘Z`                            | Undo — a removal, a clear, an export, or the last capture |
 | `⌘↵`                            | Copy the report — or submit it when a server is set       |
 
-An `Alt+<tool>` shortcut works while another tool is active, switching directly
-between tools; the minibar shown during a tool does the same with one click.
+An `Alt+<tool>` shortcut switches tools while another tool is active. You can
+also switch with one click in the minibar, which follows the toolbar's
+orientation and dragged position.
 On macOS the shortcuts use the physical key, so `Option+S` works even though the
 key event reports `ß`. Shortcuts never fire while you are typing in one of the
 host page's fields or editors, and `⌘Z` only reaches devbar while a tool is

@@ -2441,6 +2441,12 @@ export function Devbar({
 		? "devbar-floating-panel-above"
 		: "devbar-floating-panel-below";
 	const isVertical = settings.toolbarOrientation === "vertical";
+	const barOffsetStyle = drag.offset
+		? ({
+				"--devbar-bar-x": `${drag.offset.x}px`,
+				"--devbar-bar-y": `${drag.offset.y}px`,
+			} as React.CSSProperties)
+		: undefined;
 	const floatingPanelStyle: React.CSSProperties = drag.offset
 		? isVertical
 			? {
@@ -4110,7 +4116,11 @@ export function Devbar({
 	if (!mounted) return null;
 
 	return (
-		<div data-devbar="toolbar" className={`devbar-toolbar devbar-theme-${resolvedTheme}`}>
+		<div
+			data-devbar="toolbar"
+			className={`devbar-toolbar devbar-theme-${resolvedTheme}${drag.offset ? " devbar-toolbar-dragged" : ""}`}
+			style={barOffsetStyle}
+		>
 			{/* Persistent element annotation highlights — live-tracking via rAF */}
 			<AnnotationHighlights
 				annotations={state.annotations}
@@ -4236,57 +4246,61 @@ export function Devbar({
 			{/* Mini bar (visible during tool mode). Every tool stays one click away
 			    here, so changing tools never means Done → find the bar → pick again. */}
 			{state.activeMode && (
-				<div className={`devbar-minibar devbar-theme-${resolvedTheme}`}>
-					<div className="devbar-minibar-tools" role="group" aria-label="Switch tool">
-						{toolDefs.map((tool) => {
-							const Icon = tool.icon;
-							const active = tool.key === state.activeMode;
-							return (
-								<button
-									key={tool.key}
-									type="button"
-									className={`devbar-minibar-tool${active ? " devbar-minibar-tool-active" : ""}`}
-									onClick={() => (active ? stopTool() : startTool(tool.key))}
-									title={`${tool.label} (${tool.shortcut})`}
-									aria-label={`${tool.label} tool`}
-									aria-pressed={active}
-								>
-									<Icon />
-								</button>
-							);
-						})}
-					</div>
-					<span className="devbar-minibar-label">{activeToolDef?.label}</span>
-					{state.activeMode === "capture" && captureSubMode === "region" && (
-						<>
-							<div className="devbar-bar-divider" />
-							<button
-								type="button"
-								className="devbar-minibar-action"
-								onClick={() => setCaptureSubMode("fullpage")}
-								title="Capture the whole page (F)"
-							>
-								Full page <kbd>F</kbd>
-							</button>
-						</>
-					)}
-					<div className="devbar-bar-divider" />
-					{state.annotations.length > 0 && (
-						<>
-							<span className="devbar-minibar-label" style={{ padding: "0 4px" }}>
-								{state.annotations.length} item{state.annotations.length !== 1 ? "s" : ""}
-							</span>
-							<div className="devbar-bar-divider" />
-						</>
-					)}
-					<button
-						type="button"
-						className="devbar-minibar-btn"
-						onClick={stopTool}
-						title="Finish using tool (Esc)"
+				<div className="devbar-minibar-viewport">
+					<div
+						className={`devbar-minibar devbar-theme-${resolvedTheme}${isVertical ? " devbar-minibar-vertical" : ""}`}
 					>
-						Done <kbd>Esc</kbd>
-					</button>
+						<div className="devbar-minibar-tools" role="group" aria-label="Switch tool">
+							{toolDefs.map((tool) => {
+								const Icon = tool.icon;
+								const active = tool.key === state.activeMode;
+								return (
+									<button
+										key={tool.key}
+										type="button"
+										className={`devbar-minibar-tool${active ? " devbar-minibar-tool-active" : ""}`}
+										onClick={() => (active ? stopTool() : startTool(tool.key))}
+										title={`${tool.label} (${tool.shortcut})`}
+										aria-label={`${tool.label} tool`}
+										aria-pressed={active}
+									>
+										<Icon />
+									</button>
+								);
+							})}
+						</div>
+						<span className="devbar-minibar-label">{activeToolDef?.label}</span>
+						{state.activeMode === "capture" && captureSubMode === "region" && (
+							<>
+								<div className="devbar-bar-divider" />
+								<button
+									type="button"
+									className="devbar-minibar-action"
+									onClick={() => setCaptureSubMode("fullpage")}
+									title="Capture the whole page (F)"
+								>
+									Full page <kbd>F</kbd>
+								</button>
+							</>
+						)}
+						<div className="devbar-bar-divider" />
+						{state.annotations.length > 0 && (
+							<>
+								<span className="devbar-minibar-label" style={{ padding: "0 4px" }}>
+									{state.annotations.length} item{state.annotations.length !== 1 ? "s" : ""}
+								</span>
+								<div className="devbar-bar-divider" />
+							</>
+						)}
+						<button
+							type="button"
+							className="devbar-minibar-btn"
+							onClick={stopTool}
+							title="Finish using tool (Esc)"
+						>
+							Done <kbd>Esc</kbd>
+						</button>
+					</div>
 				</div>
 			)}
 
@@ -4297,16 +4311,6 @@ export function Devbar({
 					onClick={() => setCollapsed(false)}
 					onMouseDown={drag.onMouseDown}
 					title="Expand toolbar (drag to move)"
-					style={
-						drag.offset
-							? {
-									left: drag.offset.x,
-									bottom: "auto",
-									top: drag.offset.y,
-									transform: "none",
-								}
-							: undefined
-					}
 				>
 					<AnnotationsIcon />
 					{state.annotations.length > 0 && (
@@ -4320,17 +4324,7 @@ export function Devbar({
 			{/* Bottom bar — only in toolbar mode */}
 			{uiMode === "toolbar" && !state.activeMode && !collapsed && (
 				<div
-					className={`devbar-bar devbar-theme-${resolvedTheme}${preferencePanelOpen ? " devbar-bar-panel-open" : ""}${settings.toolbarOrientation === "vertical" ? " devbar-bar-vertical" : ""}`}
-					style={
-						drag.offset
-							? {
-									left: drag.offset.x,
-									bottom: "auto",
-									top: drag.offset.y,
-									transform: "none",
-								}
-							: undefined
-					}
+					className={`devbar-bar devbar-theme-${resolvedTheme}${preferencePanelOpen ? " devbar-bar-panel-open" : ""}${isVertical ? " devbar-bar-vertical" : ""}`}
 				>
 					<div
 						className="devbar-bar-drag"

@@ -153,11 +153,15 @@
 }
 
 /* ─── Bottom bar ─── */
-.devbar-bar {
-	position: fixed;
+.devbar-bar,
+.devbar-minibar {
 	bottom: 24px;
 	left: 50%;
 	transform: translateX(-50%);
+}
+
+.devbar-bar {
+	position: fixed;
 	display: flex;
 	align-items: center;
 	gap: 1px;
@@ -174,16 +178,21 @@
 	box-shadow: var(--devbar-shadow-lg);
 }
 
-.devbar-bar-vertical {
+.devbar-bar-vertical,
+.devbar-minibar-vertical {
 	bottom: auto;
 	left: 24px;
 	top: 50%;
 	transform: translateY(-50%);
 	flex-direction: column;
+}
+
+.devbar-bar-vertical {
 	padding: 5px 4px;
 }
 
-.devbar-bar-vertical .devbar-bar-divider {
+.devbar-bar-vertical .devbar-bar-divider,
+.devbar-minibar-vertical .devbar-bar-divider {
 	width: 16px;
 	height: 1px;
 	margin: 2px 0;
@@ -941,13 +950,25 @@
 }
 
 /* ─── Mini bar (visible during tool mode) ─── */
-.devbar-minibar {
+.devbar-minibar-viewport {
+	--devbar-minibar-inset-top: 0px;
 	position: fixed;
+	inset: var(--devbar-minibar-inset-top) 0 0;
+	container-type: size;
+	pointer-events: none;
+	z-index: 2147483647;
+}
+
+.devbar-toolbar:has([data-devbar="note-input"]) .devbar-minibar-viewport {
+	/* Leave enough separation for the bundled stylesheet's integer precision. */
+	z-index: 2147470000;
+}
+
+.devbar-minibar {
 	/* Above the annotation layer — this is the only way back into the toolbar. */
 	z-index: 2147483647;
-	bottom: 24px;
-	left: 50%;
-	transform: translateX(-50%);
+	position: absolute;
+	pointer-events: auto;
 	display: flex;
 	align-items: center;
 	gap: 1px;
@@ -959,6 +980,16 @@
 	-webkit-backdrop-filter: blur(24px) saturate(1.6);
 	box-shadow: var(--devbar-shadow-md);
 	animation: devbar-minibar-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.devbar-minibar-vertical {
+	max-height: 100cqh;
+	overflow-y: auto;
+	padding: 4px 3px;
+}
+
+.devbar-minibar-vertical > * {
+	flex-shrink: 0;
 }
 
 .devbar-minibar-label {
@@ -2376,8 +2407,14 @@
 }
 
 /* ─── Capture note dialog ─── */
+.devbar-overlay:has(> .devbar-capture-note) {
+	z-index: 2147483646;
+	pointer-events: none;
+}
+
 .devbar-capture-note {
 	position: fixed;
+	pointer-events: auto;
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
@@ -2665,11 +2702,9 @@
 @keyframes devbar-minibar-enter {
 	from {
 		opacity: 0;
-		transform: translateX(-50%) translateY(8px) scale(0.95);
 	}
 	to {
 		opacity: 1;
-		transform: translateX(-50%) translateY(0) scale(1);
 	}
 }
 
@@ -3169,10 +3204,15 @@
 	}
 
 	/* An explicit vertical choice still needs to stay clear of the content column */
-	.devbar-bar.devbar-bar-vertical {
+	.devbar-bar.devbar-bar-vertical,
+	.devbar-minibar.devbar-minibar-vertical {
 		left: 8px;
 		right: auto;
 		bottom: auto;
+		transform: none;
+	}
+
+	.devbar-bar.devbar-bar-vertical {
 		overflow-x: visible;
 		justify-content: flex-start;
 		/* Column layout is content-height and never overflows sideways — the
@@ -3236,9 +3276,41 @@
 		bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 	}
 
+	.devbar-minibar-vertical {
+		max-height: calc(50cqh - 8px);
+	}
+
 	.devbar-dot {
 		bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 	}
+}
+
+.devbar-toolbar-dragged :is(.devbar-bar, .devbar-dot, .devbar-minibar) {
+	left: var(--devbar-bar-x);
+	top: var(--devbar-bar-y);
+	right: auto;
+	bottom: auto;
+	transform: none;
+}
+
+.devbar-toolbar-dragged .devbar-minibar {
+	--devbar-minibar-x: max(0px, var(--devbar-bar-x));
+	--devbar-minibar-y: max(0px, calc(var(--devbar-bar-y) - var(--devbar-minibar-inset-top)));
+	left: var(--devbar-minibar-x);
+	top: var(--devbar-minibar-y);
+	/* Percentages in translate resolve against the minibar's own dimensions. */
+	transform: translate(
+		min(0px, calc(100cqw - var(--devbar-minibar-x) - 100%)),
+		min(0px, calc(100cqh - var(--devbar-minibar-y) - 100%))
+	);
+}
+
+/* Keep the pinned drawing and recording controls above a dragged minibar. */
+.devbar-toolbar-dragged:has(
+		:is([data-devbar-draw-toolbar], [data-devbar-draw-comment], [data-devbar-capture-toolbar])
+	)
+	.devbar-minibar-viewport {
+	--devbar-minibar-inset-top: 72px;
 }
 
 /* ─── Panel tabs ───
@@ -3921,6 +3993,10 @@
 	display: flex;
 	align-items: center;
 	gap: 1px;
+}
+
+.devbar-minibar-vertical .devbar-minibar-tools {
+	flex-direction: column;
 }
 
 .devbar-minibar-tool {
