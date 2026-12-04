@@ -335,6 +335,7 @@ export function AppFrame(props: {
 						ref={frame}
 						src={src}
 						title="App"
+						name="devbar-workspace-app"
 						className={`devbar-shell-frame${width ? " devbar-shell-frame-device" : ""}`}
 						style={width ? { width } : undefined}
 						onLoad={onLoad}

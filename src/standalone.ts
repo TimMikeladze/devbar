@@ -1,10 +1,9 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { Devbar } from "@/toolbar/devbar";
-import type { DevbarProps } from "@/toolbar/toolbar";
+import { Devbar, type DevbarMountProps } from "@/toolbar/devbar";
 import { DevbarShell, type DevbarShellProps } from "@/workspace/shell";
 
-export function init(config: DevbarProps = {}): { destroy: () => void } {
+export function init(config: DevbarMountProps = {}): { destroy: () => void } {
 	const container = document.createElement("div");
 	container.setAttribute("data-devbar", "root");
 	document.body.appendChild(container);

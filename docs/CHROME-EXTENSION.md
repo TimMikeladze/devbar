@@ -7,22 +7,19 @@ the Chrome Web Store and keeping installed copies current.
 ## Building the archive
 
 ```bash
-bun run build              # writes extension/devbar.cdn.js
+bun run build
 bun run package:extension  # writes dist/devbar-extension-<version>.zip
 ```
 
-`bun run build` has to come first. `extension/devbar.cdn.js` is the toolbar
-bundle copied out of `dist/cdn`, and it is gitignored — an archive built from a
-clean checkout without it installs fine and then does nothing.
+`bun run build` writes `extension/devbar.js` and `extension/devbar.css`. Both
+files are gitignored and the packaging command checks that they exist.
 
 `scripts/package-extension.ts` writes the zip itself rather than shelling out to
 `zip`. Two consequences worth knowing:
 
-- **The contents are an allowlist**, not the directory. `manifest.json`,
-  `background.js`, `devbar.cdn.js`, and the three PNG icons. The icon SVG
-  sources, `generate-icons.ts`, and `example.html` are development files and are
-  not shipped to users. A new runtime file has to be added to `SHIPPED_FILES` on
-  purpose.
+- **The contents use an allowlist.** `manifest.json`, `background.js`,
+  `devbar.js`, `devbar.css`, `workspace-access.html`, `workspace-access.js`, and
+  the three PNG icons. `SHIPPED_FILES` in the packaging script controls the list.
 - **The output is reproducible.** Fixed entry order, fixed timestamps — the same
   inputs always produce the same bytes, so two builds of the same commit can be
   compared by hash.
@@ -46,12 +43,20 @@ disagree on the version, or if the version is not a shape Chrome accepts (see
    reads page content and captures screenshots, which counts as handling user
    data. The disclosure has to match what the code does.
 
-Two things about this extension make review easier than average: it declares no
-`host_permissions` (only `activeTab`, which grants access on click rather than
-standing access to every site), and it ships no remotely hosted code, since
-`scripts/build-extension.ts` copies the bundle in rather than fetching it. The
-permissions to be ready to justify are `activeTab`, `scripting`, and the
-`<all_urls>` match on `web_accessible_resources`.
+The extension packages its JavaScript and CSS. `activeTab` and `scripting`
+allow Chrome to inject them after a toolbar click. Optional HTTP and HTTPS
+host permissions let the user grant access to the app host when it is framed
+on another origin in Workspace. The permission prompt names that host.
+[Chrome extension permission reference](https://developer.chrome.com/docs/extensions/reference/api/permissions)
+
+## Testing the unpacked extension
+
+```bash
+bun run build
+bunx playwright test chrome-extension.spec.ts
+```
+
+The browser test uses Playwright's bundled Chromium and a temporary profile.
 
 Review usually lands within a day, but a reviewer asking about the screenshot
 capture can add several.

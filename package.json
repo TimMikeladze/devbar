@@ -58,6 +58,10 @@
 		"dist/bin",
 		"extension/manifest.json",
 		"extension/background.js",
+		"extension/devbar.js",
+		"extension/devbar.css",
+		"extension/workspace-access.html",
+		"extension/workspace-access.js",
 		"extension/devbar.cdn.js",
 		"extension/example.html",
 		"extension/icons"

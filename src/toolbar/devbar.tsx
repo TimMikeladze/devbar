@@ -33,13 +33,15 @@ function isTyping(target: EventTarget | null): boolean {
 	return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
+export type DevbarMountProps = DevbarProps & { fromExtension?: { shellOrigin?: string } };
+
 /**
  * Renders the toolbar for whoever the workspace at `workspace` admits. Off
  * localhost it makes no request until `?devbar`, Alt+W, the shell's frame or an
  * earlier visit turns it on. This only decides what to draw: the API checks
  * every request on its own.
  */
-export function Devbar(props: DevbarProps): React.ReactNode {
+export function Devbar({ fromExtension, ...props }: DevbarMountProps): React.ReactNode {
 	const endpoint = typeof props.workspace === "string" ? props.workspace : undefined;
 	const [show, setShow] = useState(false);
 	const [access, setAccess] = useState<WorkspaceAccess>();
@@ -64,11 +66,12 @@ export function Devbar(props: DevbarProps): React.ReactNode {
 			}
 			checking.current = false;
 			if (body) {
-				storage((s) => s.setItem(markerKey(endpoint), "1"));
+				if (!fromExtension) storage((s) => s.setItem(markerKey(endpoint), "1"));
 				setAccess({ info: body, ...(token ? { token } : {}) });
 				setShow(true);
 				return;
 			}
+			if (fromExtension) return;
 			storage((s) => s.removeItem(markerKey(endpoint)));
 			setShow(false);
 			if (requested) {
@@ -81,12 +84,13 @@ export function Devbar(props: DevbarProps): React.ReactNode {
 				here.assign(shell.href);
 			}
 		},
-		[endpoint],
+		[endpoint, fromExtension],
 	);
 
 	useEffect(() => {
-		if (!endpoint) {
+		if (!endpoint || fromExtension) {
 			setShow(true);
+			if (endpoint) void check(false);
 			return;
 		}
 		if (isLocalPage()) {
@@ -110,7 +114,7 @@ export function Devbar(props: DevbarProps): React.ReactNode {
 		if (requested || isFramed() || storage((s) => s.getItem(markerKey(endpoint)))) {
 			void check(requested);
 		}
-	}, [endpoint, check]);
+	}, [endpoint, check, fromExtension]);
 
 	// Once it shows, the toolbar's own Alt+W opens the shell.
 	useEffect(() => {
@@ -135,6 +139,7 @@ export function Devbar(props: DevbarProps): React.ReactNode {
 			{createElement(Toolbar, {
 				...props,
 				...(access ? { workspaceAccess: access } : {}),
+				...(fromExtension?.shellOrigin ? { extensionShellOrigin: fromExtension.shellOrigin } : {}),
 				...(gated ? { onTurnOff: turnOff } : {}),
 			})}
 		</Suspense>

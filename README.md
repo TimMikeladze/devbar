@@ -151,36 +151,52 @@ supported agent CLIs, the MCP tool list, and the security model.
 
 ### Chrome extension
 
-`extension/` is a Manifest V3 extension that toggles the toolbar on any tab —
-no code changes to the site. The toolbar bundle ships inside it as
-`devbar.cdn.js` (written by `bun run build`), injected into the page's MAIN
-world: MV3 forbids remotely hosted code, and React fiber data is invisible from
-an isolated world, so element capture would lose component context there.
+`extension/` is a Manifest V3 extension that opens the Devbar toolbar on an
+HTTP or HTTPS tab. It includes the capture tools, report preview and exports,
+history, shortcuts, and the local Agent connection. Chrome injects the packaged
+JavaScript in the page's MAIN world so Select can read React component context.
+Chrome injects the stylesheet separately so the toolbar can render under a
+restrictive `style-src` policy.
 
 To run it from a checkout:
 
 ```bash
-bun run build          # writes extension/devbar.cdn.js
+bun run build
 ```
 
 Then in Chrome: `chrome://extensions` → enable **Developer mode** → **Load
-unpacked** → pick the `extension/` directory. Open any http(s) page and click
-the Devbar icon; the badge reads **ON** while the toolbar is mounted, and
-clicking again removes it. Restricted pages (`chrome://`, the Web Store) cannot
-be injected and show an **ERR** badge.
+unpacked** → pick the `extension/` directory. Open a page and click the Devbar
+icon. **ON** means the extension mounted the toolbar, and clicking again
+removes it. **PAGE** means the site's own toolbar is already available. Chrome
+settings and the Web Store show **ERR** because Chrome prevents injection there.
 
-`extension/example.html` is a plain page wired to the same bundle, useful for
-checking the script-tag path on its own.
+For a local project, start your [local agent](#connect-your-local-agent) to use
+report dispatch and Workspace. The extension also finds a hosted Workspace at
+`/api/devbar` on the page's origin. If you mount the API elsewhere on that
+origin, advertise its mount in the app's `<head>`:
+
+```html
+<link rel="devbar-workspace" href="/team/workspace" />
+```
+
+Open the book button or press `Alt+W` to enter the Workspace and sign in if it
+asks. Click Devbar in Chrome again to annotate the app inside the Workspace.
+The toolbar reattaches when you reload the framed app.
+If the app runs on a different origin, use **Allow app access** to grant Chrome
+access to that host. The app's frame policy still determines whether the shell
+can display it.
+
+`extension/example.html` checks the standalone script-tag build.
 
 To build the archive the Chrome Web Store accepts:
 
 ```bash
-bun run build              # writes extension/devbar.cdn.js
+bun run build
 bun run package:extension  # writes dist/devbar-extension-<version>.zip
 ```
 
-The archive holds only the six files the extension loads — the icon SVG
-sources, the icon generator, and `example.html` stay out of it. See
+The archive holds the runtime files and PNG icons. The icon SVG sources,
+the icon generator, and `example.html` stay out of it. See
 [docs/CHROME-EXTENSION.md](./docs/CHROME-EXTENSION.md) for store submission,
 the listing assets, and how updates reach installed browsers.
 

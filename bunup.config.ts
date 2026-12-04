@@ -64,6 +64,18 @@ export default defineConfig([
 		],
 	},
 	{
+		name: "extension",
+		entry: "src/extension.ts",
+		format: "iife",
+		target: "browser",
+		outDir: "dist/extension",
+		minify: true,
+		packages: "bundle",
+		define: {
+			"process.env.NODE_ENV": '"production"',
+		},
+	},
+	{
 		name: "local",
 		entry: "src/server/local.ts",
 		outDir: "dist/local",

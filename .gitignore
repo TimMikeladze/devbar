@@ -24,7 +24,9 @@ yarn-error.log*
 .vercel
 .env*
 
-# Generated: copies of dist/cdn/cdn.global.js (see scripts/build-extension.ts)
+# Generated browser assets (see scripts/build-extension.ts)
+extension/devbar.js
+extension/devbar.css
 extension/devbar.cdn.js
 app/public/cdn.global.js
 

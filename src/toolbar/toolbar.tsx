@@ -132,6 +132,8 @@ export type WorkspaceAccess = {
 
 type ToolbarProps = DevbarProps & {
 	workspaceAccess?: WorkspaceAccess;
+	/** The parent Workspace identified by the browser extension. */
+	extensionShellOrigin?: string;
 	/** Set when the gate is what shows this toolbar: a deployed site. */
 	onTurnOff?: () => void;
 };
@@ -1309,6 +1311,7 @@ export function Devbar({
 	project,
 	workspace,
 	workspaceAccess,
+	extensionShellOrigin,
 	onTurnOff,
 }: ToolbarProps): React.ReactNode {
 	const state = useDevbarState();
@@ -1629,6 +1632,7 @@ export function Devbar({
 		};
 		return (
 			origin === window.location.origin ||
+			origin === extensionShellOrigin ||
 			origin === originOf(localAgent.url) ||
 			origin === originOf(workspaceTarget?.endpoint)
 		);

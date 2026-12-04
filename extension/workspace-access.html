@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Devbar Workspace</title>
+		<style>
+			body {
+				min-width: 240px;
+				margin: 16px;
+				font:
+					14px system-ui,
+					sans-serif;
+				color-scheme: light dark;
+			}
+			button {
+				padding: 6px 10px;
+				font: inherit;
+			}
+		</style>
+		<script src="workspace-access.js" defer></script>
+	</head>
+	<body>
+		<p id="status" role="status"></p>
+		<button id="allow" type="button" hidden>Allow app access</button>
+	</body>
+</html>

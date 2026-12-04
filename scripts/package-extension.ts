@@ -29,7 +29,10 @@ const OUT_DIR = join(ROOT, "dist");
 const SHIPPED_FILES = [
 	"manifest.json",
 	"background.js",
-	"devbar.cdn.js",
+	"devbar.js",
+	"devbar.css",
+	"workspace-access.html",
+	"workspace-access.js",
 	"icons/icon-16.png",
 	"icons/icon-48.png",
 	"icons/icon-128.png",
@@ -208,7 +211,7 @@ export async function packageExtension(): Promise<{ path: string; version: strin
 		const data = await readFile(join(EXTENSION_DIR, name)).catch(() => null);
 		if (!data) {
 			const hint =
-				name === "devbar.cdn.js"
+				name === "devbar.js" || name === "devbar.css"
 					? " — it is generated, run `bun run build` first"
 					: ` — expected at extension/${name}`;
 			throw new Error(`package-extension: ${name} is missing${hint}.`);
